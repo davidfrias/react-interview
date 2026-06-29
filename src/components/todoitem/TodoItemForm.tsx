@@ -33,7 +33,7 @@ export function TodoItemForm({
     setSubmitting(true)
     setError(null)
     try {
-      await onSubmit({ name: trimmed, isCompleted: item?.isCompleted   ?? false })
+      await onSubmit({ name: trimmed, isComplete: item?.isComplete ?? false })
     } catch {
       setError('Could not save. Please try again.')
       setSubmitting(false)

@@ -41,7 +41,7 @@ export function TodoItemList({ todoListId }: TodoItemListProps) {
     )
   }
 
-  const remaining = items.filter((i) => !i.isCompleted).length
+  const remaining = items.filter((i) => !i.isComplete).length
 
   return (
     <div className="flex flex-col gap-3">

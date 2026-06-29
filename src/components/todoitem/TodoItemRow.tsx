@@ -34,14 +34,14 @@ export function TodoItemRow({ item, onToggle, onUpdate, onDelete }: TodoItemRowP
     <li className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-50">
       <input
         type="checkbox"
-        checked={item.isCompleted}
+        checked={item.isComplete}
         onChange={() => onToggle(item)}
         className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-        aria-label={`Mark "${item.name}" as ${item.isCompleted ? 'incomplete' : 'complete'}`}
+        aria-label={`Mark "${item.name}" as ${item.isComplete ? 'incomplete' : 'complete'}`}
       />
       <span
         className={`flex-1 text-sm transition-colors ${
-          item.isCompleted ? 'text-slate-400 line-through' : 'text-slate-700'
+          item.isComplete ? 'text-slate-400 line-through' : 'text-slate-700'
         }`}
       >
         {item.name}
