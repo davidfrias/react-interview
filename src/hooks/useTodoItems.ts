@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { todoItemsApi } from '../api/todoItems'
 import { ApiError } from '../api/client'
 import type { TodoItem, TodoItemInput } from '../types/todo'
+import type { CompletedItem } from '../types/TodoCompletion'
 
 interface UseTodoItemsResult {
   items: TodoItem[]
@@ -12,6 +13,8 @@ interface UseTodoItemsResult {
   updateItem: (id: number, input: TodoItemInput) => Promise<void>
   toggleItem: (item: TodoItem) => Promise<void>
   deleteItem: (id: number) => Promise<void>
+  /** Apply server-streamed completions to the local list (no network call). */
+  markCompleted: (completed: CompletedItem[]) => void
 }
 
 function toMessage(err: unknown): string {
@@ -88,6 +91,22 @@ export function useTodoItems(todoListId: number): UseTodoItemsResult {
     [todoListId],
   )
 
+  /**
+   * Merges completions streamed from the bulk-complete job into local state.
+   * The hub reports ids as numbers; coerce defensively and match on item id.
+   */
+  const markCompleted = useCallback((completed: CompletedItem[]) => {
+    if (completed.length === 0) return
+    const completedIds = new Set(completed.map((c) => Number(c.id)))
+    setItems((prev) =>
+      prev.map((item) =>
+        completedIds.has(item.id) && !item.isComplete
+          ? { ...item, isComplete: true }
+          : item,
+      ),
+    )
+  }, [])
+
   return {
     items,
     loading,
@@ -97,5 +116,6 @@ export function useTodoItems(todoListId: number): UseTodoItemsResult {
     updateItem,
     toggleItem,
     deleteItem,
+    markCompleted,
   }
 }

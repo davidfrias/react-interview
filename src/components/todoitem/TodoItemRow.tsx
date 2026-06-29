@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TodoItemForm } from './TodoItemForm'
 import type { TodoItem, TodoItemInput } from '../../types/todo'
 
@@ -13,6 +13,18 @@ interface TodoItemRowProps {
 export function TodoItemRow({ item, onToggle, onUpdate, onDelete }: TodoItemRowProps) {
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  // Play a brief highlight the moment an item flips from open → complete.
+  const [justCompleted, setJustCompleted] = useState(false)
+  const wasComplete = useRef(item.isComplete)
+  useEffect(() => {
+    if (item.isComplete && !wasComplete.current) {
+      setJustCompleted(true)
+      const t = setTimeout(() => setJustCompleted(false), 450)
+      wasComplete.current = item.isComplete
+      return () => clearTimeout(t)
+    }
+    wasComplete.current = item.isComplete
+  }, [item.isComplete])
 
   if (editing) {
     return (
@@ -31,7 +43,11 @@ export function TodoItemRow({ item, onToggle, onUpdate, onDelete }: TodoItemRowP
   }
 
   return (
-    <li className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-50">
+    <li
+      className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-all duration-300 hover:bg-slate-50 ${
+        item.isComplete ? 'opacity-60' : ''
+      } ${justCompleted ? 'animate-complete-flash' : ''}`}
+    >
       <input
         type="checkbox"
         checked={item.isComplete}
@@ -40,12 +56,26 @@ export function TodoItemRow({ item, onToggle, onUpdate, onDelete }: TodoItemRowP
         aria-label={`Mark "${item.name}" as ${item.isComplete ? 'incomplete' : 'complete'}`}
       />
       <span
-        className={`flex-1 text-sm transition-colors ${
+        className={`flex-1 text-sm transition-colors duration-300 ${
           item.isComplete ? 'text-slate-400 line-through' : 'text-slate-700'
         }`}
       >
         {item.name}
       </span>
+      {item.isComplete && (
+        <svg
+          className="h-4 w-4 shrink-0 text-green-500 transition-opacity duration-300"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            fillRule="evenodd"
+            d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0L3.3 9.7a1 1 0 011.4-1.4l3.3 3.29 6.8-6.79a1 1 0 011.4 0z"
+            clipRule="evenodd"
+          />
+        </svg>
+      )}
 
       <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
         <button

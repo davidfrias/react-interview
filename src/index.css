@@ -18,6 +18,22 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Brief highlight when an item is marked complete in real time. */
+@keyframes complete-flash {
+  0% {
+    background-color: var(--color-green-100);
+    transform: translateX(4px);
+  }
+  100% {
+    background-color: transparent;
+    transform: translateX(0);
+  }
+}
+
+.animate-complete-flash {
+  animation: complete-flash 450ms ease-out;
+}
+
 body {
   @apply bg-slate-50 text-slate-800 antialiased;
 }

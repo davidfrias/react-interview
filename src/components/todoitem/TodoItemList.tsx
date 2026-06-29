@@ -5,6 +5,7 @@ import { TodoItemForm } from './TodoItemForm'
 import { Spinner } from '../ui/Spinner'
 import { ErrorBanner } from '../ui/ErrorBanner'
 import { Button } from '../ui/Button'
+import { BulkCompletionProgress } from '../BulkCompletionProgress'
 
 interface TodoItemListProps {
   todoListId: number
@@ -21,6 +22,7 @@ export function TodoItemList({ todoListId }: TodoItemListProps) {
     updateItem,
     toggleItem,
     deleteItem,
+    markCompleted,
   } = useTodoItems(todoListId)
   const [adding, setAdding] = useState(false)
 
@@ -41,7 +43,8 @@ export function TodoItemList({ todoListId }: TodoItemListProps) {
     )
   }
 
-  const remaining = items.filter((i) => !i.isComplete).length
+  const completed = items.filter((i) => i.isComplete).length
+  const remaining = items.length - completed
 
   return (
     <div className="flex flex-col gap-3">
@@ -51,6 +54,12 @@ export function TodoItemList({ todoListId }: TodoItemListProps) {
         </p>
       ) : (
         <>
+          {remaining > 0 && (
+            <BulkCompletionProgress
+              todoListId={String(todoListId)}
+              onItemsCompleted={markCompleted}
+            />
+          )}
           <ul className="-mx-1 flex flex-col divide-y divide-slate-100">
             {items.map((item) => (
               <TodoItemRow
@@ -64,8 +73,8 @@ export function TodoItemList({ todoListId }: TodoItemListProps) {
           </ul>
           <p className="px-1 text-xs text-slate-400">
             {remaining === 0
-              ? 'All done! 🎉'
-              : `${remaining} of ${items.length} remaining`}
+              ? `All done! 🎉 ${completed} of ${items.length} completed`
+              : `${completed} of ${items.length} completed`}
           </p>
         </>
       )}

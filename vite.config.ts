@@ -22,6 +22,14 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: false,
         },
+        // SignalR hub. `ws: true` is required so the WebSocket transport can be
+        // proxied through to the backend during local development.
+        '/hubs': {
+          target: apiTarget,
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+        },
       },
     },
   }
